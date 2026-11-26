@@ -1,0 +1,16 @@
+{
+  "enabled": true,
+  "name": "Keep README features in sync with specs",
+  "description": "When a spec task list changes, update the README feature list so judges always see what actually works.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      ".kiro/specs/**/tasks.md"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A spec task list changed. Update the 'What works today' section of README.md so it lists only features whose tasks are checked off. Keep it short and factual, with no marketing words."
+  }
+}

@@ -1,0 +1,7 @@
+node_modules/
+dist/
+data/
+.env
+*.db
+*.log
+# Never ignore .kiro/ (required by Kiroween rules)

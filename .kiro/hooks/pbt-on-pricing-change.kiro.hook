@@ -1,0 +1,17 @@
+{
+  "enabled": true,
+  "name": "Run property tests when money logic changes",
+  "description": "When pricing or budget code changes, run the fast-check property tests and fix any counterexample before moving on.",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "packages/server/src/pricing/**/*.ts",
+      "packages/server/src/budget/**/*.ts"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "Pricing or budget code just changed. Run `npm test -w packages/server -- --run pricing budget`. If a property test fails, show the shrunk counterexample, explain the bug in one sentence, fix it, and add a line to KIRO_USAGE.md under 'Bugs caught by property-based tests'."
+  }
+}

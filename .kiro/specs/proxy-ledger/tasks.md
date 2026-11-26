@@ -1,0 +1,31 @@
+# Tasks: Proxy and spend ledger
+
+- [ ] 1. Set up the monorepo
+  - npm workspaces with `packages/server`, `packages/dashboard`, `packages/mcp`, `packages/demo`.
+  - Shared `tsconfig.base.json` with strict mode, vitest config, `.env.example`, and `.gitignore` covering `data/`, `.env` and `node_modules`. Do not ignore `.kiro/`.
+  - _Requirements: all_
+- [ ] 2. Provider types and mock provider
+  - `src/providers/types.ts`, `mock.ts`, `registry.ts` with `EXORCIST_MODE=mock`.
+  - _Requirements: 1.3, 1.4_
+- [ ] 3. Pricing
+  - `rates.json` with a `_source` URL and date per provider; `price.ts`.
+  - Property-based tests: non-negative, monotonic, zero-in gives zero-out, integer.
+  - _Requirements: 2.1–2.5_
+- [ ] 4. Ledger
+  - SQLite migrations, `insertCall`, `spendBy`, unit tests on a temp DB.
+  - _Requirements: 3.1, 3.2, 3.4_
+- [ ] 5. `POST /v1/chat` route
+  - zod validation, then registry, price, ledger.
+  - Return `{ text, usage, cost_usd, call_id }`, with the 400 and 502 paths.
+  - _Requirements: 1.1, 1.2, 1.5_
+- [ ] 6. WebSocket hub and `call.recorded` event
+  - _Requirements: 3.3_
+- [ ] 7. `GET /api/spend`
+  - _Requirements: 3.2_
+- [ ] 8. Real provider adapters: openai, anthropic, gemini, local
+  - Fixture-based unit tests for each usage mapping.
+  - _Requirements: 1.1, 2.1_
+- [ ] 9. Real-call check
+  - Run one real call per provider with keys from env.
+  - Compare usage and cost with the provider's response, and write the results in `KIRO_USAGE.md`.
+  - _Requirements: 2.1_

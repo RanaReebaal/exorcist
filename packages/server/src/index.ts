@@ -13,12 +13,14 @@ import { serve } from "@hono/node-server";
 import { WebSocketServer } from "ws";
 import { openDb } from "./ledger/db.js";
 import { createApp } from "./app.js";
+import { startReservationJanitor } from "./budget/guard.js";
 import { hub } from "./ws.js";
 
 const port = Number(process.env["PORT"] ?? 8787);
 
 const db = openDb();
 const { app } = createApp(db);
+startReservationJanitor(db);
 
 const server = serve({ fetch: app.fetch, port, createServer }, (info) => {
   console.info(`[exorcist] listening on http://localhost:${info.port}`);

@@ -11,16 +11,16 @@
   - `rates.json` with a `_source` URL and date per provider; `price.ts`.
   - Property-based tests: non-negative, monotonic, zero-in gives zero-out, integer.
   - _Requirements: 2.1–2.5_
-- [ ] 4. Ledger
+- [x] 4. Ledger
   - SQLite migrations, `insertCall`, `spendBy`, unit tests on a temp DB.
   - _Requirements: 3.1, 3.2, 3.4_
-- [ ] 5. `POST /v1/chat` route
+- [x] 5. `POST /v1/chat` route
   - zod validation, then registry, price, ledger.
   - Return `{ text, usage, cost_usd, call_id }`, with the 400 and 502 paths.
   - _Requirements: 1.1, 1.2, 1.5_
-- [ ] 6. WebSocket hub and `call.recorded` event
+- [x] 6. WebSocket hub and `call.recorded` event
   - _Requirements: 3.3_
-- [ ] 7. `GET /api/spend`
+- [x] 7. `GET /api/spend`
   - _Requirements: 3.2_
 - [ ] 8. Real provider adapters: openai, anthropic, gemini, local
   - Fixture-based unit tests for each usage mapping.

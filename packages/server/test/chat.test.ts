@@ -241,7 +241,7 @@ describe("GET /api/spend", () => {
     const res = await app.request("/api/spend");
     expect(res.status).toBe(200);
     const json = (await res.json()) as { group_by: string; rows: unknown[] };
-    expect(json.group_by).toBe("agent_id");
+    expect(json.group_by).toBe("agent");
     expect(Array.isArray(json.rows)).toBe(true);
   });
 
@@ -257,7 +257,7 @@ describe("GET /api/spend", () => {
       }),
     });
 
-    const res = await app.request("/api/spend?group_by=agent_id");
+    const res = await app.request("/api/spend?group_by=agent");
     const json = (await res.json()) as {
       rows: { group_key: string; call_count: number }[];
     };
@@ -266,7 +266,7 @@ describe("GET /api/spend", () => {
     expect(row?.call_count).toBe(1);
   });
 
-  it("supports group_by=customer_id", async () => {
+  it("supports group_by=customer", async () => {
     const app = makeApp(db);
 
     await app.request("/v1/chat", {
@@ -275,13 +275,19 @@ describe("GET /api/spend", () => {
       body: JSON.stringify({ ...VALID_BODY, customer_id: "acme-corp" }),
     });
 
-    const res = await app.request("/api/spend?group_by=customer_id");
+    const res = await app.request("/api/spend?group_by=customer");
     const json = (await res.json()) as {
       group_by: string;
       rows: { group_key: string }[];
     };
-    expect(json.group_by).toBe("customer_id");
+    expect(json.group_by).toBe("customer");
     expect(json.rows.some((r) => r.group_key === "acme-corp")).toBe(true);
+  });
+
+  it("rejects the old column-name values agent_id and customer_id", async () => {
+    const app = makeApp(db);
+    expect((await app.request("/api/spend?group_by=agent_id")).status).toBe(400);
+    expect((await app.request("/api/spend?group_by=customer_id")).status).toBe(400);
   });
 
   it("returns 400 for invalid group_by value", async () => {

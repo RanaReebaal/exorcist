@@ -8,6 +8,10 @@
 
 import type { Provider, ProviderId } from "./types.js";
 import { mockProvider } from "./mock.js";
+import { openaiProvider } from "./openai.js";
+import { anthropicProvider } from "./anthropic.js";
+import { geminiProvider } from "./gemini.js";
+import { localProvider } from "./local.js";
 
 /** Whether mock mode is active for this process. */
 export const isMockMode = process.env["EXORCIST_MODE"] === "mock";
@@ -17,11 +21,15 @@ export const isMockMode = process.env["EXORCIST_MODE"] === "mock";
  * Populated when first needed so the server starts without requiring
  * API keys to be set for providers that aren't used.
  *
- * Real adapters are added in task 8 (openai, anthropic, gemini, local).
- * For now only the mock provider is implemented.
+ * Adapters read their API keys from the environment at call time, so
+ * registering them needs no keys.
  */
 const realProviders = new Map<ProviderId, Provider>([
   ["mock", mockProvider],
+  ["openai", openaiProvider],
+  ["anthropic", anthropicProvider],
+  ["gemini", geminiProvider],
+  ["local", localProvider],
 ]);
 
 /**

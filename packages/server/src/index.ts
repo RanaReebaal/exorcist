@@ -8,6 +8,7 @@
  * the raw Node HTTP server, keeping app.ts testable without a real server.
  */
 
+import "./env.js"; // must stay first: loads .env before other modules read process.env
 import { createServer } from "node:http";
 import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";

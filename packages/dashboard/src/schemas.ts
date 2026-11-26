@@ -35,6 +35,9 @@ export const agentSchema = z.object({
   updated_at: z.string(),
   spent_micro: z.number(),
   call_count: z.number(),
+  /** Provider and model of the agent's latest call (null before its first call). */
+  last_provider: z.string().nullable().default(null),
+  last_model: z.string().nullable().default(null),
 });
 export type AgentRecord = z.infer<typeof agentSchema>;
 

@@ -87,10 +87,10 @@ export function GhostCard({ agent, budget, onBanish, onResurrect, onEditBudget }
           <div>
             <dt>Model</dt>
             <dd>
-              {lastCall === null ? (
+              {agent.last_model === null ? (
                 <span className="muted">not seen yet</span>
               ) : (
-                `${lastCall.model} (${lastCall.provider})`
+                `${agent.last_model}${agent.last_provider === null ? "" : ` (${agent.last_provider})`}`
               )}
             </dd>
           </div>

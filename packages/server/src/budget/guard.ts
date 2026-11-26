@@ -515,6 +515,9 @@ interface AgentListRow extends AgentRow {
   spent_micro: number;
   call_count: number;
   reserved_micro: number;
+  /** Provider and model of the agent's most recent call; null before its first call. */
+  last_provider: string | null;
+  last_model: string | null;
 }
 
 export function listAgents(db: Db, now: Date = new Date()) {
@@ -526,7 +529,11 @@ export function listAgents(db: Db, now: Date = new Date()) {
            AS spent_micro,
          (SELECT COUNT(*) FROM calls c WHERE c.agent_id = a.agent_id) AS call_count,
          COALESCE((SELECT SUM(r.amount_micro) FROM reservations r WHERE r.agent_id = a.agent_id), 0)
-           AS reserved_micro
+           AS reserved_micro,
+         (SELECT c.provider FROM calls c WHERE c.agent_id = a.agent_id
+            ORDER BY c.ts DESC, c.rowid DESC LIMIT 1) AS last_provider,
+         (SELECT c.model FROM calls c WHERE c.agent_id = a.agent_id
+            ORDER BY c.ts DESC, c.rowid DESC LIMIT 1) AS last_model
        FROM agents a
        ORDER BY spent_micro DESC, a.agent_id`
     )
@@ -543,6 +550,8 @@ export function listAgents(db: Db, now: Date = new Date()) {
       spent_usd: row.spent_micro / 1_000_000,
       call_count: row.call_count,
       reserved_micro: row.reserved_micro,
+      last_provider: row.last_provider,
+      last_model: row.last_model,
       budget: budgetRow === undefined ? null : withSpend(db, budgetRow, now),
     };
   });

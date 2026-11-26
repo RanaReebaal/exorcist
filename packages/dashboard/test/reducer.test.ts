@@ -14,6 +14,8 @@ function agent(over: Partial<AgentRecord> = {}): AgentRecord {
     updated_at: AT,
     spent_micro: 0,
     call_count: 0,
+    last_provider: null,
+    last_model: null,
     ...over,
   };
 }
@@ -93,6 +95,20 @@ describe("reducer: loading", () => {
     );
     expect(s.agents[0]?.last_call?.model).toBe("mock-1");
     expect(s.agents[0]?.banish?.summary).toBe("manual banish");
+  });
+});
+
+describe("reducer: model known from REST", () => {
+  it("shows the provider and model from the agents list before any WebSocket call", () => {
+    const s = run(
+      initialState,
+      loaded({
+        agents: [agent({ last_provider: "gemini", last_model: "gemini-2.0-flash", call_count: 3 })],
+      })
+    );
+    expect(s.agents[0]?.last_model).toBe("gemini-2.0-flash");
+    expect(s.agents[0]?.last_provider).toBe("gemini");
+    expect(s.agents[0]?.last_call).toBeNull();
   });
 });
 

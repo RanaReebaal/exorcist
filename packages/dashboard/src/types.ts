@@ -29,6 +29,9 @@ export interface AgentView {
   updated_at: string;
   spent_micro: number;
   call_count: number;
+  /** Provider and model of the latest call; known from REST on load, then kept live. */
+  last_provider: string | null;
+  last_model: string | null;
   last_call: LastCall | null;
   banish: BanishInfo | null;
 }

@@ -44,6 +44,8 @@ function blankAgent(agentId: string, customerId: string, at: string): AgentView 
     updated_at: at,
     spent_micro: 0,
     call_count: 0,
+    last_provider: null,
+    last_model: null,
     last_call: null,
     banish: null,
   };
@@ -96,6 +98,8 @@ function applyServerEvent(state: SeanceState, message: ServerMessage, at: string
         customer_id: p.customer_id,
         spent_micro: a.spent_micro + p.cost_micro,
         call_count: a.call_count + 1,
+        last_provider: p.provider,
+        last_model: p.model,
         last_call: {
           provider: p.provider,
           model: p.model,
@@ -194,6 +198,8 @@ export function reducer(state: SeanceState, action: Action): SeanceState {
           updated_at: r.updated_at,
           spent_micro: r.spent_micro,
           call_count: r.call_count,
+          last_provider: r.last_provider ?? prev?.last_provider ?? null,
+          last_model: r.last_model ?? prev?.last_model ?? null,
           last_call: prev?.last_call ?? null,
           banish: r.state === "banished" ? (prev?.banish ?? null) : null,
         };

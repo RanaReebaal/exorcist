@@ -11,9 +11,13 @@
   ],
   "scripts": {
     "dev": "concurrently -k -n server,dashboard -c magenta,green \"npm run dev --workspace=packages/server\" \"npm run dev --workspace=packages/dashboard\"",
-    "dev:mock": "cross-env EXORCIST_MODE=mock npm run dev",
+    "dev:mock": "cross-env EXORCIST_MODE=mock concurrently --kill-others-on-fail -n server,dashboard,demo -c magenta,green,yellow \"npm run dev --workspace=packages/server\" \"npm run dev --workspace=packages/dashboard\" \"npm run demo\"",
     "dev:server": "npm run dev --workspace=packages/server",
-    "build": "npm run build --workspace=packages/dashboard --workspace=packages/server",
+    "demo": "tsx packages/demo/src/run.ts",
+    "demo:real": "tsx packages/demo/src/run.ts --real",
+    "build": "npm run build --workspace=packages/dashboard --workspace=packages/server --workspace=packages/mcp",
+    "start": "npm run start --workspace=packages/server",
+    "start:mock": "cross-env EXORCIST_MODE=mock npm run start --workspace=packages/server",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --build --noEmit"

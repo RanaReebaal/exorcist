@@ -22,7 +22,7 @@
   - _Requirements: 3.3_
 - [x] 7. `GET /api/spend`
   - _Requirements: 3.2_
-- [ ] 8. Real provider adapters: openai, anthropic, gemini, local
+- [x] 8. Real provider adapters: openai, anthropic, gemini, local
   - Fixture-based unit tests for each usage mapping.
   - _Requirements: 1.1, 2.1_
 - [ ] 9. Real-call check

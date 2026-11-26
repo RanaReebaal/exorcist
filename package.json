@@ -10,15 +10,18 @@
     "packages/demo"
   ],
   "scripts": {
-    "dev": "npm run dev --workspace=packages/server",
-    "dev:mock": "EXORCIST_MODE=mock npm run dev --workspace=packages/server",
-    "build": "npm run build --workspaces",
+    "dev": "concurrently -k -n server,dashboard -c magenta,green \"npm run dev --workspace=packages/server\" \"npm run dev --workspace=packages/dashboard\"",
+    "dev:mock": "cross-env EXORCIST_MODE=mock npm run dev",
+    "dev:server": "npm run dev --workspace=packages/server",
+    "build": "npm run build --workspace=packages/dashboard --workspace=packages/server",
     "test": "vitest run",
     "test:watch": "vitest",
     "typecheck": "tsc --build --noEmit"
   },
   "devDependencies": {
     "@types/node": "^22.0.0",
+    "concurrently": "^9.0.0",
+    "cross-env": "^7.0.3",
     "fast-check": "^3.22.0",
     "tsx": "^4.19.0",
     "typescript": "^5.7.0",

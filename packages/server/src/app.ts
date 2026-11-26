@@ -153,7 +153,7 @@ export function createApp(db: Db) {
       result = await provider.chat({
         model: body.model,
         messages: body.messages,
-        maxTokens: body.maxTokens,
+        ...(body.maxTokens !== undefined ? { maxTokens: body.maxTokens } : {}),
       });
     } catch (err) {
       const message = err instanceof Error ? err.message : String(err);

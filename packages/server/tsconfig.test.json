@@ -6,6 +6,6 @@
     "composite": false,
     "noEmit": true
   },
-  "include": ["src/**/*", "test/**/*"],
+  "include": ["src/**/*", "src/**/*.json", "test/**/*"],
   "exclude": ["node_modules", "dist"]
 }

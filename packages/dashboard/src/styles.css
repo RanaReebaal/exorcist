@@ -1,0 +1,667 @@
+/* Exorcist séance dashboard. Rules: .kiro/steering/haunted-ui.md
+   Contrast (WCAG AA, 4.5:1 for text) measured against --bg / --panel:
+   --text #ece8f5 ~16:1, --muted #a49cb8 ~7:1, --spectral #7CFFB2 ~14:1,
+   --danger #ff4d5e ~5.7:1, dark text on spectral/danger fills ~14:1 / ~5.9:1,
+   --border-strong #8a82a0 (inputs, buttons) >= 3:1 as UI component borders. */
+
+:root {
+  --bg: #0b0910;
+  --panel: #16121f;
+  --panel-2: #1f1a2c;
+  --border: #2e2740;
+  --border-strong: #8a82a0;
+  --text: #ece8f5;
+  --muted: #a49cb8;
+  --spectral: #7cffb2; /* spend glow */
+  --danger: #ff4d5e; /* banished / over budget only */
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Creepster", Georgia, "Times New Roman", serif;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  background-image: radial-gradient(ellipse at 50% -10%, #1c1430 0%, var(--bg) 60%);
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-ui);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+code {
+  background: var(--panel-2);
+  padding: 0 4px;
+  border-radius: 4px;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+:focus-visible {
+  outline: 3px solid var(--spectral);
+  outline-offset: 2px;
+}
+
+/* ---------- layout ---------- */
+
+.app {
+  max-width: 1440px;
+  margin: 0 auto;
+  padding: 16px;
+  display: grid;
+  gap: 16px;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 2.25rem;
+  line-height: 1.1;
+  letter-spacing: 0.04em;
+  color: var(--spectral);
+}
+
+.tagline {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+.layout {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 1000px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr) 340px;
+    align-items: start;
+  }
+  .layout aside {
+    position: sticky;
+    top: 16px;
+  }
+  .events-panel {
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+  }
+}
+
+.panel-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: 1.5rem;
+  letter-spacing: 0.04em;
+  margin-bottom: 12px;
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+}
+
+.empty {
+  display: grid;
+  gap: 8px;
+}
+
+/* ---------- ticker ---------- */
+
+.ticker {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 10px 14px;
+  overflow-x: auto;
+}
+
+.ticker-list {
+  display: flex;
+  gap: 24px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ticker-item {
+  white-space: nowrap;
+}
+
+.ticker-name {
+  font-weight: 700;
+}
+
+.ticker strong {
+  color: var(--spectral);
+}
+
+/* ---------- banners ---------- */
+
+.status-region:empty {
+  display: none;
+}
+
+.banner {
+  background: var(--panel-2);
+  border: 1px solid var(--danger);
+  color: var(--text);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+.notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  background: var(--panel-2);
+  border: 1px solid var(--danger);
+  border-radius: 12px;
+  padding: 10px 14px;
+}
+
+/* ---------- ghost grid and card ---------- */
+
+.ghost-grid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.ghost-grid > li {
+  min-width: 0;
+}
+
+.ghost-card {
+  --glow: 0;
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 16px;
+  overflow: hidden;
+}
+
+.ghost-card[data-status="restless"] {
+  border-color: var(--spectral);
+}
+
+.ghost-card[data-status="banished"] {
+  border-color: var(--danger);
+}
+
+.ghost-art {
+  position: relative;
+  display: grid;
+  place-items: center;
+  height: 150px;
+}
+
+.ghost-svg {
+  width: 96px;
+  height: 120px;
+  overflow: visible;
+  /* glow = spend / budget, set per card as --glow (0..1) */
+  opacity: calc(0.55 + var(--glow) * 0.45);
+  filter: drop-shadow(0 0 calc(var(--glow) * 28px) rgba(124, 255, 178, calc(0.2 + var(--glow) * 0.7)));
+}
+
+/* No budget: neutral, dim glow. */
+.ghost-card[data-budget="none"] .ghost-svg {
+  opacity: 0.65;
+  filter: drop-shadow(0 0 5px rgba(164, 156, 184, 0.4));
+}
+
+/* Banished: snuffed out. This static state is also the end of the animation. */
+.ghost-card[data-status="banished"] .ghost-svg {
+  opacity: 0.2;
+  filter: none;
+}
+
+.ghost-shape {
+  fill: var(--text);
+  stroke: var(--spectral);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.ghost-sketch {
+  stroke: var(--muted);
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  opacity: 0.6;
+}
+
+.ghost-face {
+  stroke: var(--bg);
+  stroke-width: 4;
+  fill: var(--bg);
+}
+
+.ghost-face path {
+  fill: none;
+}
+
+.ghost-card[data-status="banished"] .ghost-shape {
+  stroke: var(--danger);
+}
+
+.stamp {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  border: 3px solid var(--danger);
+  border-radius: 6px;
+  color: var(--danger);
+  background: rgba(11, 9, 16, 0.85);
+  font-family: var(--font-display);
+  font-size: 1.6rem;
+  letter-spacing: 0.12em;
+  padding: 0 12px;
+  line-height: 1.4;
+  pointer-events: none;
+}
+
+.ghost-info {
+  display: grid;
+  gap: 10px;
+  min-width: 0;
+}
+
+.ghost-name {
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.badges {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.badge {
+  display: inline-block;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  padding: 0 10px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+.badge-active,
+.badge-restless,
+.badge-event-resurrected,
+.badge-event-budget {
+  color: var(--spectral);
+}
+
+.badge-banished,
+.badge-event-banished {
+  color: var(--danger);
+}
+
+.badge-muted {
+  color: var(--muted);
+}
+
+.facts {
+  display: grid;
+  gap: 4px;
+  margin: 0;
+}
+
+.facts > div {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 8px;
+}
+
+.facts dt {
+  color: var(--muted);
+}
+
+.facts dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.meter-wrap {
+  display: grid;
+  gap: 4px;
+}
+
+.meter {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--panel-2);
+  border: 1px solid var(--border-strong);
+  overflow: hidden;
+}
+
+.meter-fill {
+  height: 100%;
+  background: var(--spectral);
+}
+
+.ghost-card[data-status="banished"] .meter-fill {
+  background: var(--danger);
+}
+
+.meter-label {
+  font-size: 0.85rem;
+  color: var(--muted);
+}
+
+.banish-detail {
+  display: grid;
+  gap: 4px;
+  border-left: 3px solid var(--danger);
+  padding-left: 10px;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- forms and buttons ---------- */
+
+.actions {
+  display: grid;
+  gap: 8px;
+}
+
+.button-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--panel-2);
+  color: var(--text);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: #2a2340;
+}
+
+.btn:disabled {
+  opacity: 0.55;
+  cursor: progress;
+}
+
+.btn-primary {
+  background: var(--spectral);
+  border-color: var(--spectral);
+  color: var(--bg);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: #a5ffcb;
+}
+
+.btn-danger {
+  background: transparent;
+  border-color: var(--danger);
+  color: var(--danger);
+}
+
+.btn-danger:hover:not(:disabled) {
+  background: var(--danger);
+  color: var(--bg);
+}
+
+.field {
+  display: grid;
+  gap: 4px;
+}
+
+.field > span {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+
+input,
+select {
+  min-height: 44px;
+  width: 100%;
+  padding: 0 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  font: inherit;
+}
+
+input::placeholder {
+  color: var(--muted);
+}
+
+.hint {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.form-error {
+  color: var(--danger);
+  font-size: 0.9rem;
+}
+
+/* ---------- events ---------- */
+
+.events {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 10px;
+}
+
+.event {
+  border-top: 1px solid var(--border);
+  padding-top: 10px;
+  display: grid;
+  gap: 4px;
+}
+
+.event:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.event-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+
+.event-text {
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+/* ---------- modal ---------- */
+
+.modal {
+  width: min(440px, calc(100vw - 32px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  background: var(--panel);
+  color: var(--text);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+}
+
+.modal::backdrop {
+  background: rgba(5, 3, 10, 0.78);
+}
+
+.modal-body {
+  display: grid;
+  gap: 14px;
+  padding: 20px;
+}
+
+.modal-body .panel-title {
+  margin-bottom: 0;
+}
+
+.modal-actions {
+  justify-content: flex-end;
+}
+
+/* ---------- phones ---------- */
+
+@media (max-width: 480px) {
+  .app {
+    padding: 12px;
+  }
+  .title {
+    font-size: 1.9rem;
+  }
+  .facts > div {
+    grid-template-columns: 5.5rem minmax(0, 1fr);
+  }
+}
+
+/* ---------- motion: only when the user has not asked for less ---------- */
+
+@media (prefers-reduced-motion: no-preference) {
+  .ghost-svg {
+    transition:
+      filter 0.6s ease,
+      opacity 0.6s ease;
+  }
+
+  /* Restless (80%+): flicker like a candle in a draught. */
+  .ghost-card[data-status="restless"] .ghost-svg {
+    animation: flicker 1.7s linear infinite;
+  }
+
+  /* Banished: candle snuff, then the static faded state above. */
+  .ghost-card[data-status="banished"] .ghost-svg {
+    animation: snuff 1.4s ease-out both;
+  }
+
+  .stamp {
+    animation: stamp-in 0.45s cubic-bezier(0.2, 1.5, 0.4, 1) 0.9s both;
+  }
+
+  .meter-fill {
+    transition: width 0.5s ease;
+  }
+}
+
+@keyframes flicker {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  7% {
+    opacity: 0.55;
+  }
+  11% {
+    opacity: 1;
+  }
+  38% {
+    opacity: 0.85;
+  }
+  42% {
+    opacity: 0.45;
+  }
+  47% {
+    opacity: 0.95;
+  }
+  78% {
+    opacity: 0.75;
+  }
+}
+
+@keyframes snuff {
+  0% {
+    opacity: 1;
+    filter: drop-shadow(0 0 28px rgba(124, 255, 178, 0.9));
+    transform: scale(1);
+  }
+  35% {
+    opacity: 0.9;
+    filter: drop-shadow(0 0 4px rgba(124, 255, 178, 0.5));
+    transform: scale(0.98);
+  }
+  100% {
+    opacity: 0.2;
+    filter: drop-shadow(0 0 0 rgba(124, 255, 178, 0));
+    transform: translateY(4px) scale(0.94);
+  }
+}
+
+@keyframes stamp-in {
+  from {
+    opacity: 0;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(2.4);
+  }
+  to {
+    opacity: 1;
+    transform: translate(-50%, -50%) rotate(-12deg) scale(1);
+  }
+}

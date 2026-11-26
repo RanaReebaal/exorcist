@@ -33,6 +33,10 @@ Four specs in `.kiro/specs/`: `proxy-ledger`, `budget-guard`, `seance-dashboard`
 ## Real-world checks (not mocks)
 | Date | What was run | Result |
 |---|---|---|
+| 2026-11-26 | Mock server over HTTP: POST /v1/chat returns text, usage, cost, call_id; bad body returns 400 validation_error | Pass |
+| 2026-11-26 | Live guard: $0.0005/day budget on loopy-agent; 13 calls allowed, 14th refused 402 `banished` before the provider; tiny call refused while banished; resurrect with $1 lets the next call through; /api/spend?group_by=agent totals match | Pass |
+| 2026-11-26 | `npm test` on Windows + Node 24: intermittent "Worker exited unexpectedly" with better-sqlite3 11. Kiro set `pool: "forks"` and `fileParallelism: false`; the crash only stopped after a manual bump to better-sqlite3 12 (Node 24 support). 117/117 tests pass in 5/5 runs | Pass |
+| 2026-11-26 | Built server (`node dist/index.js`, mock mode) serving the built dashboard; 3 agents with budgets in Chrome: banished stamp, glow by spend, live `agent.banished` event with reason, Resurrect with a new limit, customer ticker. 375px frame: no horizontal page scroll. Screenshots in `docs/screens/`. Bug found: "Model: not seen yet" for agents whose calls happened before page load | Pass with 1 bug |
 | | One real call each to OpenAI / Anthropic / Gemini / local; cost vs provider usage | |
 | | MCP tools from MCP Inspector and from Kiro | |
 | | Dashboard in browser at 375px and 1440px | |

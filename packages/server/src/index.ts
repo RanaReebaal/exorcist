@@ -9,11 +9,13 @@
  */
 
 import { createServer } from "node:http";
+import { fileURLToPath } from "node:url";
 import { serve } from "@hono/node-server";
 import { WebSocketServer } from "ws";
 import { openDb } from "./ledger/db.js";
 import { createApp } from "./app.js";
 import { startReservationJanitor } from "./budget/guard.js";
+import { registerStatic } from "./static.js";
 import { hub } from "./ws.js";
 
 const port = Number(process.env["PORT"] ?? 8787);
@@ -21,6 +23,15 @@ const port = Number(process.env["PORT"] ?? 8787);
 const db = openDb();
 const { app } = createApp(db);
 startReservationJanitor(db);
+
+// Serve the built dashboard (packages/dashboard/dist) after all API routes.
+// The relative path is the same from src/ (tsx) and dist/ (compiled).
+const dashboardDist = fileURLToPath(new URL("../../dashboard/dist", import.meta.url));
+if (registerStatic(app, dashboardDist)) {
+  console.info(`[exorcist] serving dashboard from ${dashboardDist}`);
+} else {
+  console.info("[exorcist] dashboard not built (npm run build); API only");
+}
 
 const server = serve({ fetch: app.fetch, port, createServer }, (info) => {
   console.info(`[exorcist] listening on http://localhost:${info.port}`);

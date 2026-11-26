@@ -1,13 +1,13 @@
 # Tasks: Proxy and spend ledger
 
-- [ ] 1. Set up the monorepo
+- [x] 1. Set up the monorepo
   - npm workspaces with `packages/server`, `packages/dashboard`, `packages/mcp`, `packages/demo`.
   - Shared `tsconfig.base.json` with strict mode, vitest config, `.env.example`, and `.gitignore` covering `data/`, `.env` and `node_modules`. Do not ignore `.kiro/`.
   - _Requirements: all_
-- [ ] 2. Provider types and mock provider
+- [x] 2. Provider types and mock provider
   - `src/providers/types.ts`, `mock.ts`, `registry.ts` with `EXORCIST_MODE=mock`.
   - _Requirements: 1.3, 1.4_
-- [ ] 3. Pricing
+- [x] 3. Pricing
   - `rates.json` with a `_source` URL and date per provider; `price.ts`.
   - Property-based tests: non-negative, monotonic, zero-in gives zero-out, integer.
   - _Requirements: 2.1–2.5_

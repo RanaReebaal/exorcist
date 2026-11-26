@@ -18,7 +18,7 @@ export interface Rate {
 export const RATES: Readonly<Record<string, Rate>> = {
   "openai/gpt-4o-mini": { input: 0.15, output: 0.6 },
   "anthropic/claude-3-haiku-20240307": { input: 0.25, output: 1.25 },
-  "gemini/gemini-2.0-flash": { input: 0.1, output: 0.4 },
+  "gemini/gemini-3.5-flash-lite": { input: 0.3, output: 2.5 },
   "local/default": { input: 0, output: 0 },
 };
 

@@ -39,7 +39,8 @@ Four specs in `.kiro/specs/`: `proxy-ledger`, `budget-guard`, `seance-dashboard`
 | 2026-11-26 | Built server (`node dist/index.js`, mock mode) serving the built dashboard; 3 agents with budgets in Chrome: banished stamp, glow by spend, live `agent.banished` event with reason, Resurrect with a new limit, customer ticker. 375px frame: no horizontal page scroll. Screenshots in `docs/screens/`. Bug found: "Model: not seen yet" for agents whose calls happened before page load | Pass with 1 bug |
 | 2026-11-26 | `npm run start:mock` + `npm run demo`: loopy-agent banished after 80 calls ($0.0026) in 42s; support-bot and research-agent stayed active; GET /api/agents now returns the last model | Pass |
 | 2026-11-26 | MCP server over stdio with the official MCP SDK client: all 5 tools listed and called (who_is_haunting, spend_report, resurrect_agent, banish_agent, set_budget); with the server down, tools return a clear "cannot reach" error | Pass |
-| | One real call each to OpenAI / Anthropic / Gemini / local; cost vs provider usage | |
+| 2026-11-26 | Real Gemini call through Exorcist (`provider: gemini`). gemini-2.5-flash-lite and 2.0-flash returned 404 ("no longer available to new users"), so Kiro moved rates.json to current models from Google's pricing page. gemini-3.5-flash-lite: Exorcist usage (12 in / 21 out) matches Google's usageMetadata; recorded cost 56 micro-USD = 12×$0.30/M + 21×$2.50/M exactly, not estimated | Pass |
+| | One real call each to OpenAI / Anthropic / local; cost vs provider usage (no keys yet) | |
 | | MCP tools from MCP Inspector and from Kiro | |
 | | Dashboard in browser at 375px and 1440px | |
 | | Mock demo: loopy-agent banished within 60s, 3 runs | |

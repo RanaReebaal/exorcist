@@ -42,7 +42,7 @@ Env:
 export const DEFAULT_REAL_MODELS: Readonly<Record<string, string>> = {
   openai: "gpt-4o-mini",
   anthropic: "claude-3-haiku-20240307",
-  gemini: "gemini-2.0-flash",
+  gemini: "gemini-3.5-flash-lite",
   local: "default",
 };
 

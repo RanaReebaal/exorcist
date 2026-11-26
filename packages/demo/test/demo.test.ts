@@ -141,7 +141,7 @@ describe("resolveModels", () => {
   it("--real picks configured providers round robin with cheap defaults", () => {
     const m = resolveModels(true, { OPENAI_API_KEY: "k", GEMINI_API_KEY: "k" });
     expect(m.map((x) => x.provider)).toEqual(["openai", "gemini", "openai"]);
-    expect(m[1]?.model).toBe("gemini-2.0-flash");
+    expect(m[1]?.model).toBe("gemini-3.5-flash-lite");
   });
 
   it("--real honours model overrides and DEMO_PROVIDER", () => {

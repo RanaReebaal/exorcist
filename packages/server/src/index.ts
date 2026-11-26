@@ -18,8 +18,11 @@ import { createApp } from "./app.js";
 import { startReservationJanitor } from "./budget/guard.js";
 import { registerStatic } from "./static.js";
 import { hub } from "./ws.js";
+import { assertMockMode, isHostedDemo, startHostedDemo } from "./hosted-demo.js";
 
 const port = Number(process.env["PORT"] ?? 8787);
+const hostedDemo = isHostedDemo(process.env);
+if (hostedDemo) assertMockMode(process.env); // refuse to start against real providers
 
 const db = openDb();
 const { app } = createApp(db);
@@ -36,6 +39,7 @@ if (registerStatic(app, dashboardDist)) {
 
 const server = serve({ fetch: app.fetch, port, createServer }, (info) => {
   console.info(`[exorcist] listening on http://localhost:${info.port}`);
+  if (hostedDemo) startHostedDemo(db, info.port);
 });
 
 // Attach WebSocket server for the /ws endpoint.

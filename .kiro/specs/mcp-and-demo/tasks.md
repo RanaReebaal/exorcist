@@ -10,7 +10,7 @@
   - _Requirements: 2.1–2.4_
 - [x] 5. Root scripts: `dev:mock` (server, dashboard, demo), `build`, `start`
   - _Requirements: 3.1_
-- [ ] 6. Dockerfile and hosted mock demo with a 5-minute reset
+- [x] 6. Dockerfile and hosted mock demo with a 5-minute reset
   - _Requirements: 3.2_
 - [ ] 7. README: pitch, one-command start, screenshots, MCP config, how Kiro was used (link KIRO_USAGE.md), license
   - _Requirements: 3.1, 3.3_

@@ -10,6 +10,7 @@
 export interface WsClient {
   send(data: string): void;
   readyState: number;
+  close?(): void;
 }
 
 /** OPEN state constant (matches WebSocket.OPEN = 1). */
@@ -41,6 +42,17 @@ class WsHub {
         }
       } else {
         this.clients.delete(client);
+      }
+    }
+  }
+
+  /** Close every client. Dashboards reconnect and reload their snapshot. */
+  closeAll(): void {
+    for (const client of [...this.clients]) {
+      try {
+        client.close?.();
+      } catch {
+        // Already gone.
       }
     }
   }
